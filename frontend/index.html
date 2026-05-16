@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>📚 Library Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0f0e0b;
+      --surface: #1a1814;
+      --surface2: #242119;
+      --border: #2e2b24;
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --text: #f0ead8;
+      --text-muted: #8a8070;
+      --red: #c0392b;
+      --green: #27ae60;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Lato', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* HEADER */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--gold); letter-spacing: 1px; }
+    .logo span { color: var(--text-muted); font-size: 0.75rem; display: block; font-family: 'Lato'; letter-spacing: 3px; text-transform: uppercase; }
+
+    nav { display: flex; gap: 8px; }
+    nav button {
+      background: none; border: 1px solid var(--border); color: var(--text-muted);
+      padding: 8px 20px; border-radius: var(--radius); cursor: pointer;
+      font-family: 'Lato'; font-size: 0.85rem; transition: all 0.2s;
+    }
+    nav button:hover, nav button.active {
+      border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.08);
+    }
+
+    /* MAIN */
+    main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+    /* TABS */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* SECTION TITLE */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;
+    }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--gold); }
+    .section-subtitle { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+
+    /* BTN */
+    .btn {
+      padding: 10px 22px; border-radius: var(--radius); border: none;
+      font-family: 'Lato'; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px;
+    }
+    .btn-primary { background: var(--gold); color: #0f0e0b; }
+    .btn-primary:hover { background: var(--gold-light); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover { background: #e74c3c; }
+    .btn-outline { background: none; border: 1px solid var(--border); color: var(--text-muted); }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-sm { padding: 6px 14px; font-size: 0.78rem; }
+
+    /* FILTERS */
+    .filters {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 20px; margin-bottom: 24px;
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 5px; }
+    .filter-group label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .filter-group input, .filter-group select {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 12px; border-radius: 6px; font-family: 'Lato'; font-size: 0.85rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .filter-group input:focus, .filter-group select:focus { border-color: var(--gold); }
+
+    /* CARDS GRID */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; transition: all 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .card:hover::before { opacity: 1; }
+    .card-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--text); margin-bottom: 6px; }
+    .card-subtitle { color: var(--gold); font-size: 0.82rem; margin-bottom: 10px; }
+    .card-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text-muted); padding: 3px 10px; border-radius: 20px; font-size: 0.72rem;
+    }
+    .badge-gold { border-color: var(--gold); color: var(--gold); }
+    .badge-green { border-color: var(--green); color: var(--green); }
+    .badge-red { border-color: var(--red); color: var(--red); }
+    .card-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .card-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      z-index: 200; align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 32px; width: 100%; max-width: 520px;
+      max-height: 90vh; overflow-y: auto; position: relative;
+    }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--gold); margin-bottom: 24px; }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px; background: none; border: none;
+      color: var(--text-muted); font-size: 1.4rem; cursor: pointer;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    /* FORM */
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 14px; border-radius: var(--radius);
+      font-family: 'Lato'; font-size: 0.9rem; outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); }
+    .form-group textarea { height: 90px; resize: vertical; }
+    .form-group input.error, .form-group select.error { border-color: var(--red); }
+    .form-error { color: var(--red); font-size: 0.75rem; margin-top: 4px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 28px; right: 28px; z-index: 300;
+      background: var(--surface2); border: 1px solid var(--border);
+      padding: 14px 22px; border-radius: var(--radius); font-size: 0.88rem;
+      transform: translateY(80px); opacity: 0; transition: all 0.3s;
+      max-width: 320px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { border-left: 3px solid var(--green); }
+    #toast.error { border-left: 3px solid var(--red); }
+
+    /* EMPTY STATE */
+    .empty {
+      text-align: center; padding: 60px 20px; color: var(--text-muted);
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.4; }
+    .empty p { font-size: 0.9rem; }
+
+    /* STATS BAR */
+    .stats-bar {
+      display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 22px; flex: 1; min-width: 140px;
+    }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* PAGINATION */
+    .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 28px; }
+    .pagination button {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+      padding: 7px 14px; border-radius: 6px; cursor: pointer; font-family: 'Lato'; font-size: 0.82rem;
+    }
+    .pagination button.active { border-color: var(--gold); color: var(--gold); }
+    .pagination button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+    .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* LOADER */
+    .loader { text-align: center; padding: 40px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    📚 LibraryMS
+    <span>Management System</span>
+  </div>
+  <nav>
+    <button class="active" onclick="switchTab('books')">Books</button>
+    <button onclick="switchTab('authors')">Authors</button>
+  </nav>
+</header>
+
+<main>
+  <!-- BOOKS TAB -->
+  <div id="tab-books" class="tab-content active">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Books Collection</div>
+        <div class="section-subtitle">Browse, search and manage all books</div>
+      </div>
+      <button class="btn btn-primary" onclick="openBookModal()">+ Add Book</button>
+    </div>
+
+    <div id="books-stats" class="stats-bar"></div>
+
+    <div class="filters">
+      <div class="filter-group">
+        <label>Search</label>
+        <input type="text" id="book-search" placeholder="Title or description..." oninput="debounce(loadBooks, 400)()"/>
+      </div>
+      <div class="filter-group">
+        <label>Genre</label>
+        <select id="book-genre" onchange="loadBooks()">
+          <option value="">All Genres</option>
+          <option>Fiction</option><option>Non-Fiction</option><option>Science</option>
+          <option>History</option><option>Biography</option><option>Fantasy</option>
+          <option>Mystery</option><option>Romance</option><option>Thriller</option>
+          <option>Self-Help</option><option>Other</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Language</label>
+        <input type="text" id="book-lang" placeholder="e.g. Arabic" oninput="debounce(loadBooks, 400)()"/>
+      </div>
+      <div class="filter-group">
+        <label>Available</label>
+        <select id="book-avail" onchange="loadBooks()">
+          <option value="">All</option>
+          <option value="true">Available</option>
+          <option value="false">Unavailable</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Year From</label>
+        <input type="number" id="book-miny" placeholder="1900" style="width:100px" oninput="debounce(loadBooks, 500)()"/>
+      </div>
+      <div class="filter-group">
+        <label>Year To</label>
+        <input type="number" id="book-maxy" placeholder="2024" style="width:100px" oninput="debounce(loadBooks, 500)()"/>
+      </div>
+      <button class="btn btn-outline" onclick="clearBookFilters()">Clear</button>
+    </div>
+
+    <div id="books-grid" class="cards-grid"></div>
+    <div id="books-pagination" class="pagination"></div>
+  </div>
+
+  <!-- AUTHORS TAB -->
+  <div id="tab-authors" class="tab-content">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Authors</div>
+        <div class="section-subtitle">Manage library authors</div>
+      </div>
+      <button class="btn btn-primary" onclick="openAuthorModal()">+ Add Author</button>
+    </div>
+
+    <div class="filters">
+      <div class="filter-group">
+        <label>Name</label>
+        <input type="text" id="author-name" placeholder="Search by name..." oninput="debounce(loadAuthors, 400)()"/>
+      </div>
+      <div class="filter-group">
+        <label>Nationality</label>
+        <input type="text" id="author-nat" placeholder="e.g. Egyptian" oninput="debounce(loadAuthors, 400)()"/>
+      </div>
+      <button class="btn btn-outline" onclick="clearAuthorFilters()">Clear</button>
+    </div>
+
+    <div id="authors-grid" class="cards-grid"></div>
+    <div id="authors-pagination" class="pagination"></div>
+  </div>
+</main>
+
+<!-- BOOK MODAL -->
+<div id="book-modal" class="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeBookModal()">✕</button>
+    <div class="modal-title" id="book-modal-title">Add New Book</div>
+    <form id="book-form" onsubmit="submitBook(event)">
+      <input type="hidden" id="book-id"/>
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="b-title" placeholder="Enter book title"/>
+        <div class="form-error" id="err-b-title"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Author *</label>
+          <select id="b-author"><option value="">Select Author</option></select>
+          <div class="form-error" id="err-b-author"></div>
+        </div>
+        <div class="form-group">
+          <label>Genre *</label>
+          <select id="b-genre">
+            <option value="">Select Genre</option>
+            <option>Fiction</option><option>Non-Fiction</option><option>Science</option>
+            <option>History</option><option>Biography</option><option>Fantasy</option>
+            <option>Mystery</option><option>Romance</option><option>Thriller</option>
+            <option>Self-Help</option><option>Other</option>
+          </select>
+          <div class="form-error" id="err-b-genre"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Published Year *</label>
+          <input type="number" id="b-year" placeholder="e.g. 2020"/>
+          <div class="form-error" id="err-b-year"></div>
+        </div>
+        <div class="form-group">
+          <label>Language</label>
+          <input type="text" id="b-lang" placeholder="English"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price ($)</label>
+          <input type="number" id="b-price" placeholder="0.00" step="0.01"/>
+        </div>
+        <div class="form-group">
+          <label>Pages</label>
+          <input type="number" id="b-pages" placeholder="e.g. 350"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ISBN</label>
+        <input type="text" id="b-isbn" placeholder="10 or 13 digits"/>
+        <div class="form-error" id="err-b-isbn"></div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="b-desc" placeholder="Brief description of the book..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Availability</label>
+        <select id="b-avail">
+          <option value="true">Available</option>
+          <option value="false">Not Available</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" onclick="closeBookModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="book-submit-btn">Save Book</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- AUTHOR MODAL -->
+<div id="author-modal" class="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuthorModal()">✕</button>
+    <div class="modal-title" id="author-modal-title">Add New Author</div>
+    <form id="author-form" onsubmit="submitAuthor(event)">
+      <input type="hidden" id="author-id"/>
+      <div class="form-group">
+        <label>Name *</label>
+        <input type="text" id="a-name" placeholder="Author full name"/>
+        <div class="form-error" id="err-a-name"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nationality</label>
+          <input type="text" id="a-nat" placeholder="e.g. Egyptian"/>
+        </div>
+        <div class="form-group">
+          <label>Birth Year</label>
+          <input type="number" id="a-birth" placeholder="e.g. 1970"/>
+          <div class="form-error" id="err-a-birth"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="a-email" placeholder="author@example.com"/>
+        <div class="form-error" id="err-a-email"></div>
+      </div>
+      <div class="form-group">
+        <label>Bio</label>
+        <textarea id="a-bio" placeholder="Short biography..."></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" onclick="closeAuthorModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="author-submit-btn">Save Author</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API = 'http://localhost:5000/api';
+  let booksPage = 1, authorsPage = 1;
+
+  // ─── UTILS ────────────────────────────────────────
+  function debounce(fn, delay) {
+    let t;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); };
+  }
+
+  function showToast(msg, type = 'success') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `show ${type}`;
+    setTimeout(() => el.className = '', 3000);
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    event.target.classList.add('active');
+    if (tab === 'books') loadBooks();
+    else loadAuthors();
+  }
+
+  // ─── BOOKS ────────────────────────────────────────
+  async function loadBooks(page = booksPage) {
+    booksPage = page;
+    const search = document.getElementById('book-search').value;
+    const genre = document.getElementById('book-genre').value;
+    const lang = document.getElementById('book-lang').value;
+    const avail = document.getElementById('book-avail').value;
+    const minY = document.getElementById('book-miny').value;
+    const maxY = document.getElementById('book-maxy').value;
+
+    const grid = document.getElementById('books-grid');
+    grid.innerHTML = '<div class="loader">Loading books...</div>';
+
+    try {
+      let url, data;
+      if (search) {
+        const r = await fetch(`${API}/books/search?q=${encodeURIComponent(search)}`);
+        data = await r.json();
+        renderBooks(data.data || [], data.total || 0);
+        document.getElementById('books-pagination').innerHTML = '';
+        updateStats(data.total || 0);
+        return;
+      }
+
+      const params = new URLSearchParams({ page, limit: 9 });
+      if (genre) params.append('genre', genre);
+      if (lang) params.append('language', lang);
+      if (avail !== '') params.append('available', avail);
+      if (minY) params.append('minYear', minY);
+      if (maxY) params.append('maxYear', maxY);
+
+      const r = await fetch(`${API}/books?${params}`);
+      data = await r.json();
+      renderBooks(data.data || [], data.total || 0);
+      renderPagination('books-pagination', data.page, data.pages, loadBooks);
+      updateStats(data.total || 0);
+    } catch (e) {
+      grid.innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div><p>Failed to load books. Is the server running?</p></div>';
+    }
+  }
+
+  function updateStats(total) {
+    document.getElementById('books-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Total Books</div></div>
+    `;
+  }
+
+  function renderBooks(books, total) {
+    const grid = document.getElementById('books-grid');
+    if (!books.length) {
+      grid.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><p>No books found.</p></div>';
+      return;
+    }
+    grid.innerHTML = books.map(b => `
+      <div class="card">
+        <div class="card-title">${b.title}</div>
+        <div class="card-subtitle">by ${b.author?.name || 'Unknown'}</div>
+        <div class="card-meta">
+          <span class="badge badge-gold">${b.genre}</span>
+          <span class="badge">${b.publishedYear}</span>
+          ${b.language ? `<span class="badge">${b.language}</span>` : ''}
+          ${b.price != null ? `<span class="badge">$${b.price}</span>` : ''}
+          <span class="badge ${b.available ? 'badge-green' : 'badge-red'}">${b.available ? '✓ Available' : '✗ Unavailable'}</span>
+        </div>
+        ${b.description ? `<div class="card-desc">${b.description.substring(0,100)}${b.description.length>100?'...':''}</div>` : ''}
+        <div class="card-actions">
+          <button class="btn btn-outline btn-sm" onclick='editBook(${JSON.stringify(b)})'>Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteBook('${b._id}','${b.title.replace(/'/g,"\\'")}')">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ─── AUTHORS ──────────────────────────────────────
+  async function loadAuthors(page = authorsPage) {
+    authorsPage = page;
+    const name = document.getElementById('author-name').value;
+    const nat = document.getElementById('author-nat').value;
+    const grid = document.getElementById('authors-grid');
+    grid.innerHTML = '<div class="loader">Loading authors...</div>';
+
+    try {
+      const params = new URLSearchParams({ page, limit: 9 });
+      if (name) params.append('name', name);
+      if (nat) params.append('nationality', nat);
+
+      const r = await fetch(`${API}/authors?${params}`);
+      const data = await r.json();
+      renderAuthors(data.data || []);
+      renderPagination('authors-pagination', data.page, data.pages, loadAuthors);
+    } catch (e) {
+      grid.innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div><p>Failed to load authors. Is the server running?</p></div>';
+    }
+  }
+
+  function renderAuthors(authors) {
+    const grid = document.getElementById('authors-grid');
+    if (!authors.length) {
+      grid.innerHTML = '<div class="empty"><div class="empty-icon">👤</div><p>No authors found.</p></div>';
+      return;
+    }
+    grid.innerHTML = authors.map(a => `
+      <div class="card">
+        <div class="card-title">${a.name}</div>
+        <div class="card-meta">
+          ${a.nationality ? `<span class="badge badge-gold">${a.nationality}</span>` : ''}
+          ${a.birthYear ? `<span class="badge">b. ${a.birthYear}</span>` : ''}
+          ${a.email ? `<span class="badge">${a.email}</span>` : ''}
+        </div>
+        ${a.bio ? `<div class="card-desc">${a.bio.substring(0,120)}${a.bio.length>120?'...':''}</div>` : ''}
+        <div class="card-actions">
+          <button class="btn btn-outline btn-sm" onclick='editAuthor(${JSON.stringify(a)})'>Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteAuthor('${a._id}','${a.name.replace(/'/g,"\\'")}')">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ─── PAGINATION ───────────────────────────────────
+  function renderPagination(containerId, current, total, loadFn) {
+    const el = document.getElementById(containerId);
+    if (!total || total <= 1) { el.innerHTML = ''; return; }
+    let html = `<button onclick="${loadFn.name}(${current - 1})" ${current <= 1 ? 'disabled' : ''}>← Prev</button>`;
+    for (let i = 1; i <= total; i++) {
+      if (total > 7 && i > 2 && i < total - 1 && Math.abs(i - current) > 1) { if (i === 3) html += '<span style="color:var(--text-muted);padding:0 4px">...</span>'; continue; }
+      html += `<button class="${i === current ? 'active' : ''}" onclick="${loadFn.name}(${i})">${i}</button>`;
+    }
+    html += `<button onclick="${loadFn.name}(${current + 1})" ${current >= total ? 'disabled' : ''}>Next →</button>`;
+    el.innerHTML = html;
+  }
+
+  // ─── BOOK MODAL ───────────────────────────────────
+  async function openBookModal(book = null) {
+    document.getElementById('book-modal-title').textContent = book ? 'Edit Book' : 'Add New Book';
+    document.getElementById('book-submit-btn').textContent = book ? 'Update Book' : 'Save Book';
+    document.getElementById('book-id').value = book ? book._id : '';
+    document.getElementById('b-title').value = book ? book.title : '';
+    document.getElementById('b-genre').value = book ? book.genre : '';
+    document.getElementById('b-year').value = book ? book.publishedYear : '';
+    document.getElementById('b-lang').value = book ? (book.language || '') : 'English';
+    document.getElementById('b-price').value = book ? (book.price ?? '') : '';
+    document.getElementById('b-pages').value = book ? (book.pages ?? '') : '';
+    document.getElementById('b-isbn').value = book ? (book.isbn || '') : '';
+    document.getElementById('b-desc').value = book ? (book.description || '') : '';
+    document.getElementById('b-avail').value = book ? String(book.available) : 'true';
+    clearFormErrors('book-form');
+    await loadAuthorOptions(book?.author?._id || book?.author);
+    document.getElementById('book-modal').classList.add('open');
+  }
+
+  async function loadAuthorOptions(selectedId = null) {
+    const sel = document.getElementById('b-author');
+    sel.innerHTML = '<option value="">Loading...</option>';
+    try {
+      const r = await fetch(`${API}/authors?limit=100`);
+      const d = await r.json();
+      sel.innerHTML = '<option value="">Select Author</option>' +
+        (d.data || []).map(a => `<option value="${a._id}" ${a._id === selectedId ? 'selected' : ''}>${a.name}</option>`).join('');
+    } catch {
+      sel.innerHTML = '<option value="">Failed to load authors</option>';
+    }
+  }
+
+  function closeBookModal() { document.getElementById('book-modal').classList.remove('open'); }
+
+  async function submitBook(e) {
+    e.preventDefault();
+    clearFormErrors('book-form');
+    const id = document.getElementById('book-id').value;
+    const body = {
+      title: document.getElementById('b-title').value,
+      author: document.getElementById('b-author').value,
+      genre: document.getElementById('b-genre').value,
+      publishedYear: parseInt(document.getElementById('b-year').value),
+      language: document.getElementById('b-lang').value || 'English',
+      available: document.getElementById('b-avail').value === 'true',
+    };
+    const price = document.getElementById('b-price').value;
+    const pages = document.getElementById('b-pages').value;
+    const isbn = document.getElementById('b-isbn').value;
+    const desc = document.getElementById('b-desc').value;
+    if (price) body.price = parseFloat(price);
+    if (pages) body.pages = parseInt(pages);
+    if (isbn) body.isbn = isbn;
+    if (desc) body.description = desc;
+
+    const btn = document.getElementById('book-submit-btn');
+    btn.textContent = 'Saving...'; btn.disabled = true;
+
+    try {
+      const r = await fetch(`${API}/books${id ? '/' + id : ''}`, {
+        method: id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        if (data.errors) data.errors.forEach(err => showFieldError(err.field, err.message, 'b-'));
+        showToast(data.message || 'Validation error', 'error');
+      } else {
+        showToast(id ? 'Book updated!' : 'Book added!');
+        closeBookModal(); loadBooks();
+      }
+    } catch { showToast('Network error', 'error'); }
+    btn.textContent = id ? 'Update Book' : 'Save Book'; btn.disabled = false;
+  }
+
+  function editBook(book) { openBookModal(book); }
+
+  async function deleteBook(id, title) {
+    if (!confirm(`Delete "${title}"?`)) return;
+    try {
+      const r = await fetch(`${API}/books/${id}`, { method: 'DELETE' });
+      const d = await r.json();
+      if (r.ok) { showToast('Book deleted'); loadBooks(); }
+      else showToast(d.message, 'error');
+    } catch { showToast('Network error', 'error'); }
+  }
+
+  // ─── AUTHOR MODAL ─────────────────────────────────
+  function openAuthorModal(author = null) {
+    document.getElementById('author-modal-title').textContent = author ? 'Edit Author' : 'Add New Author';
+    document.getElementById('author-submit-btn').textContent = author ? 'Update Author' : 'Save Author';
+    document.getElementById('author-id').value = author ? author._id : '';
+    document.getElementById('a-name').value = author ? author.name : '';
+    document.getElementById('a-nat').value = author ? (author.nationality || '') : '';
+    document.getElementById('a-birth').value = author ? (author.birthYear || '') : '';
+    document.getElementById('a-email').value = author ? (author.email || '') : '';
+    document.getElementById('a-bio').value = author ? (author.bio || '') : '';
+    clearFormErrors('author-form');
+    document.getElementById('author-modal').classList.add('open');
+  }
+
+  function closeAuthorModal() { document.getElementById('author-modal').classList.remove('open'); }
+
+  async function submitAuthor(e) {
+    e.preventDefault();
+    clearFormErrors('author-form');
+    const id = document.getElementById('author-id').value;
+    const body = { name: document.getElementById('a-name').value };
+    const nat = document.getElementById('a-nat').value;
+    const birth = document.getElementById('a-birth').value;
+    const email = document.getElementById('a-email').value;
+    const bio = document.getElementById('a-bio').value;
+    if (nat) body.nationality = nat;
+    if (birth) body.birthYear = parseInt(birth);
+    if (email) body.email = email;
+    if (bio) body.bio = bio;
+
+    const btn = document.getElementById('author-submit-btn');
+    btn.textContent = 'Saving...'; btn.disabled = true;
+
+    try {
+      const r = await fetch(`${API}/authors${id ? '/' + id : ''}`, {
+        method: id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        if (data.errors) data.errors.forEach(err => showFieldError(err.field, err.message, 'a-'));
+        showToast(data.message || 'Validation error', 'error');
+      } else {
+        showToast(id ? 'Author updated!' : 'Author added!');
+        closeAuthorModal(); loadAuthors();
+      }
+    } catch { showToast('Network error', 'error'); }
+    btn.textContent = id ? 'Update Author' : 'Save Author'; btn.disabled = false;
+  }
+
+  function editAuthor(author) { openAuthorModal(author); }
+
+  async function deleteAuthor(id, name) {
+    if (!confirm(`Delete "${name}"? This will fail if they have books.`)) return;
+    try {
+      const r = await fetch(`${API}/authors/${id}`, { method: 'DELETE' });
+      const d = await r.json();
+      if (r.ok) { showToast('Author deleted'); loadAuthors(); }
+      else showToast(d.message, 'error');
+    } catch { showToast('Network error', 'error'); }
+  }
+
+  // ─── HELPERS ──────────────────────────────────────
+  function showFieldError(field, msg, prefix = '') {
+    const el = document.getElementById(`err-${prefix}${field}`);
+    const inp = document.getElementById(`${prefix}${field}`);
+    if (el) el.textContent = msg;
+    if (inp) inp.classList.add('error');
+  }
+
+  function clearFormErrors(formId) {
+    document.querySelectorAll(`#${formId} .form-error`).forEach(el => el.textContent = '');
+    document.querySelectorAll(`#${formId} input.error, #${formId} select.error`).forEach(el => el.classList.remove('error'));
+  }
+
+  function clearBookFilters() {
+    ['book-search','book-lang','book-miny','book-maxy'].forEach(id => document.getElementById(id).value = '');
+    ['book-genre','book-avail'].forEach(id => document.getElementById(id).value = '');
+    loadBooks(1);
+  }
+
+  function clearAuthorFilters() {
+    ['author-name','author-nat'].forEach(id => document.getElementById(id).value = '');
+    loadAuthors(1);
+  }
+
+  // Close modal on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+  });
+
+  // ─── INIT ─────────────────────────────────────────
+  loadBooks();
+</script>
+</body>
+</html>

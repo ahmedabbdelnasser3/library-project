@@ -1,0 +1,322 @@
+{
+  "info": {
+    "name": "Library Management API",
+    "_postman_id": "library-api-collection",
+    "description": "Complete API collection for the Library Management System - Books & Authors",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "BASE_URL", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "AUTHOR_ID", "value": "", "type": "string" },
+    { "key": "BOOK_ID", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/health",
+        "description": "Check if the API is running"
+      }
+    },
+    {
+      "name": "Authors",
+      "item": [
+        {
+          "name": "Get All Authors",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/authors?page=1&limit=10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["authors"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "Retrieve all authors with pagination"
+          }
+        },
+        {
+          "name": "Filter Authors by Nationality",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/authors?nationality=Egyptian",
+              "host": ["{{BASE_URL}}"],
+              "path": ["authors"],
+              "query": [
+                { "key": "nationality", "value": "Egyptian" }
+              ]
+            },
+            "description": "Query API #1 - Filter authors by nationality"
+          }
+        },
+        {
+          "name": "Filter Authors by Name",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/authors?name=Naguib",
+              "host": ["{{BASE_URL}}"],
+              "path": ["authors"],
+              "query": [
+                { "key": "name", "value": "Naguib" }
+              ]
+            },
+            "description": "Search authors by name (partial match)"
+          }
+        },
+        {
+          "name": "Get Author by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/authors/{{AUTHOR_ID}}",
+            "description": "Get a single author by their ID"
+          }
+        },
+        {
+          "name": "Create Author",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('AUTHOR_ID', res.data._id);",
+                  "  console.log('AUTHOR_ID set to:', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/authors",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Naguib Mahfouz\",\n  \"nationality\": \"Egyptian\",\n  \"birthYear\": 1911,\n  \"email\": \"naguib@example.com\",\n  \"bio\": \"Nobel Prize-winning Egyptian author, known for the Cairo Trilogy.\"\n}"
+            },
+            "description": "Create a new author (auto-saves ID to variable)"
+          }
+        },
+        {
+          "name": "Create Author - Validation Error (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/authors",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"not-a-valid-email\",\n  \"birthYear\": 9999\n}"
+            },
+            "description": "Should return 400 Bad Request with validation errors"
+          }
+        },
+        {
+          "name": "Update Author",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/authors/{{AUTHOR_ID}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Naguib Mahfouz\",\n  \"nationality\": \"Egyptian\",\n  \"birthYear\": 1911,\n  \"bio\": \"Updated bio: Nobel Prize-winning Egyptian novelist.\"\n}"
+            },
+            "description": "Update an existing author"
+          }
+        },
+        {
+          "name": "Delete Author",
+          "request": {
+            "method": "DELETE",
+            "url": "{{BASE_URL}}/authors/{{AUTHOR_ID}}",
+            "description": "Delete an author (will fail if author has books)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "Get All Books",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/books?page=1&limit=9",
+              "host": ["{{BASE_URL}}"],
+              "path": ["books"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "9" }
+              ]
+            },
+            "description": "Retrieve all books with pagination"
+          }
+        },
+        {
+          "name": "Filter Books by Genre",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/books?genre=Fiction",
+              "host": ["{{BASE_URL}}"],
+              "path": ["books"],
+              "query": [
+                { "key": "genre", "value": "Fiction" }
+              ]
+            },
+            "description": "Query API #2 - Filter books by genre"
+          }
+        },
+        {
+          "name": "Filter Books by Year Range",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/books?minYear=1990&maxYear=2020",
+              "host": ["{{BASE_URL}}"],
+              "path": ["books"],
+              "query": [
+                { "key": "minYear", "value": "1990" },
+                { "key": "maxYear", "value": "2020" }
+              ]
+            },
+            "description": "Filter books by published year range"
+          }
+        },
+        {
+          "name": "Filter Books by Availability",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/books?available=true",
+              "host": ["{{BASE_URL}}"],
+              "path": ["books"],
+              "query": [
+                { "key": "available", "value": "true" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filter Books by Price Range",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/books?minPrice=5&maxPrice=30",
+              "host": ["{{BASE_URL}}"],
+              "path": ["books"],
+              "query": [
+                { "key": "minPrice", "value": "5" },
+                { "key": "maxPrice", "value": "30" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Books (Full-Text)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/books/search?q=cairo",
+              "host": ["{{BASE_URL}}"],
+              "path": ["books", "search"],
+              "query": [
+                { "key": "q", "value": "cairo" }
+              ]
+            },
+            "description": "Search books by title or description keyword"
+          }
+        },
+        {
+          "name": "Search Books by Author Name",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/books/search?author=Naguib",
+              "host": ["{{BASE_URL}}"],
+              "path": ["books", "search"],
+              "query": [
+                { "key": "author", "value": "Naguib" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Book by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/books/{{BOOK_ID}}",
+            "description": "Get a single book (with populated author details)"
+          }
+        },
+        {
+          "name": "Create Book",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('BOOK_ID', res.data._id);",
+                  "  console.log('BOOK_ID set to:', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/books",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Palace Walk\",\n  \"author\": \"{{AUTHOR_ID}}\",\n  \"genre\": \"Fiction\",\n  \"publishedYear\": 1956,\n  \"language\": \"Arabic\",\n  \"price\": 14.99,\n  \"pages\": 498,\n  \"isbn\": \"9780385264662\",\n  \"description\": \"First volume of the Cairo Trilogy, set in early 20th century Egypt.\",\n  \"available\": true\n}"
+            },
+            "description": "Create a new book (auto-saves ID to variable)"
+          }
+        },
+        {
+          "name": "Create Book - Validation Error (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/books",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"genre\": \"InvalidGenre\",\n  \"publishedYear\": 9999,\n  \"price\": -5\n}"
+            },
+            "description": "Should return 400 Bad Request with multiple validation errors"
+          }
+        },
+        {
+          "name": "Update Book",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/books/{{BOOK_ID}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Palace Walk (Updated)\",\n  \"author\": \"{{AUTHOR_ID}}\",\n  \"genre\": \"Fiction\",\n  \"publishedYear\": 1956,\n  \"price\": 12.99,\n  \"available\": false\n}"
+            },
+            "description": "Update an existing book"
+          }
+        },
+        {
+          "name": "Delete Book",
+          "request": {
+            "method": "DELETE",
+            "url": "{{BASE_URL}}/books/{{BOOK_ID}}",
+            "description": "Delete a book by ID"
+          }
+        }
+      ]
+    }
+  ]
+}
